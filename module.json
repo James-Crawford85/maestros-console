@@ -1,0 +1,28 @@
+{
+  "id": "maestros-console",
+  "title": "Maestro's Console",
+  "description": "A modern soundboard and mixer for GMs: organize music into collections, tag and search tracks, import whole folders, and mix music and sound effects on a live mixer board — all heard by every player through Foundry's native audio system.",
+  "version": "0.3.1",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "sunshinethetreesqurrel"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/console.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
+}

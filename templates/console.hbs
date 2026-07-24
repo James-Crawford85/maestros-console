@@ -1,0 +1,215 @@
+<div class="maestro-shell">
+
+  <header class="mc-header">
+    <nav class="mc-tabs">
+      <button type="button" class="mc-tab {{#if isLibrary}}active{{/if}}" data-action="switchTab" data-tab="library">
+        <i class="fa-solid fa-record-vinyl"></i> {{localize "MAESTRO.TabLibrary"}}
+      </button>
+      <button type="button" class="mc-tab {{#if isMixer}}active{{/if}}" data-action="switchTab" data-tab="mixer">
+        <i class="fa-solid fa-sliders"></i> {{localize "MAESTRO.TabMixer"}}
+      </button>
+    </nav>
+    <div class="mc-header-right">
+      {{#if anyPlaying}}
+      <span class="mc-live"><span class="mc-live-dot"></span>{{localize "MAESTRO.NowPlaying"}}: {{playingCount}}</span>
+      {{/if}}
+      <button type="button" class="mc-stopall" data-action="stopAll">
+        <i class="fa-solid fa-stop"></i> {{localize "MAESTRO.StopAll"}}
+      </button>
+    </div>
+  </header>
+
+  {{#if isLibrary}}
+  <section class="mc-library">
+
+    <aside class="mc-collections">
+      <div class="mc-side-head">
+        <span>{{localize "MAESTRO.Collections"}}</span>
+        <button type="button" class="mc-icon-btn" data-action="newCollection" data-tooltip="{{localize 'MAESTRO.NewCollection'}}">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+      <ul>
+        <li class="mc-collection {{#if allActive}}active{{/if}}" data-action="selectCollection" data-collection-id="">
+          <i class="fa-solid fa-compact-disc"></i>
+          <span class="name">{{localize "MAESTRO.AllTracks"}}</span>
+          <span class="count">{{allCount}}</span>
+        </li>
+        {{#each collections}}
+        <li class="mc-collection {{#if this.active}}active{{/if}}" data-action="selectCollection"
+            data-collection-id="{{this.id}}" data-drop="collection" style="--accent: {{this.color}};">
+          <i class="fa-solid fa-music"></i>
+          <span class="name">{{this.name}}</span>
+          {{#if this.playing}}<span class="mc-live-dot"></span>{{/if}}
+          <span class="count">{{this.count}}</span>
+          <span class="mc-collection-tools">
+            <a data-action="editCollection" data-tooltip="{{localize 'MAESTRO.RenameCollection'}}"><i class="fa-solid fa-gear"></i></a>
+            <a data-action="deleteCollection" data-tooltip="{{localize 'MAESTRO.DeleteCollection'}}"><i class="fa-solid fa-trash"></i></a>
+          </span>
+        </li>
+        {{/each}}
+      </ul>
+      <div class="mc-side-actions">
+        <button type="button" data-action="addTrack" {{#unless currentCollection}}disabled{{/unless}}>
+          <i class="fa-solid fa-file-audio"></i> {{localize "MAESTRO.AddTracks"}}
+        </button>
+        <button type="button" data-action="importFolder" data-tooltip="{{localize 'MAESTRO.ImportFolderHint'}}">
+          <i class="fa-solid fa-folder-open"></i> {{localize "MAESTRO.ImportFolder"}}
+        </button>
+      </div>
+    </aside>
+
+    <div class="mc-track-pane">
+      <div class="mc-filters">
+        <input type="search" class="mc-search" placeholder="{{localize 'MAESTRO.Search'}}" value="{{search}}">
+        {{#if tags.length}}
+        <div class="mc-tagbar">
+          {{#each tags}}
+          <button type="button" class="mc-chip {{#if this.active}}active{{/if}}" data-action="toggleTag" data-tag="{{this.name}}">{{this.name}}</button>
+          {{/each}}
+          {{#if filtersActive}}
+          <button type="button" class="mc-chip mc-chip-clear" data-action="clearFilters">
+            <i class="fa-solid fa-xmark"></i> {{localize "MAESTRO.ClearFilters"}}
+          </button>
+          {{/if}}
+        </div>
+        {{/if}}
+      </div>
+
+      <ul class="mc-tracks" data-drop="tracklist">
+        {{#each tracks}}
+        <li class="mc-track {{#if this.playing}}playing{{/if}}" draggable="true" data-drag-track data-drop="track"
+            data-sound-id="{{this.id}}" data-playlist-id="{{this.playlistId}}" data-search="{{this.searchText}}">
+          <button type="button" class="mc-play" data-action="playTrack" data-tooltip="{{localize 'MAESTRO.Play'}}">
+            <i class="fa-solid {{#if this.playing}}fa-stop{{else}}fa-play{{/if}}"></i>
+          </button>
+          <div class="mc-track-main">
+            <span class="mc-track-name">{{this.name}}</span>
+            <span class="mc-track-sub">
+              {{#if this.collection}}<span class="mc-track-col">{{this.collection}}</span>{{/if}}
+              {{#each this.tags}}<span class="mc-minichip">{{this}}</span>{{/each}}
+            </span>
+          </div>
+          <span class="mc-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+          <input type="range" class="mc-vol" min="0" max="1" step="0.01" value="{{this.volumeInput}}"
+                 data-tooltip="{{localize 'MAESTRO.Volume'}}">
+          <button type="button" class="mc-icon-btn {{#if this.repeat}}on{{/if}}" data-action="loopTrack" data-tooltip="{{localize 'MAESTRO.Loop'}}">
+            <i class="fa-solid fa-repeat"></i>
+          </button>
+          <button type="button" class="mc-icon-btn {{#if this.previewing}}on{{/if}}" data-action="previewTrack"
+                  data-tooltip="{{#if this.previewing}}{{localize 'MAESTRO.PreviewStop'}}{{else}}{{localize 'MAESTRO.Preview'}}{{/if}}">
+            <i class="fa-solid fa-headphones"></i>
+          </button>
+          <button type="button" class="mc-icon-btn" data-action="editTags" data-tooltip="{{localize 'MAESTRO.EditTags'}}">
+            <i class="fa-solid fa-tags"></i>
+          </button>
+          <button type="button" class="mc-icon-btn mc-danger" data-action="deleteTrack" data-tooltip="{{localize 'MAESTRO.DeleteTrack'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </li>
+        {{else}}
+        <li class="mc-empty">{{emptyLabel}}</li>
+        {{/each}}
+      </ul>
+    </div>
+
+  </section>
+  {{/if}}
+
+  {{#if isMixer}}
+  <section class="mc-mixer">
+
+    <div class="mc-presets">
+      <span class="mc-presets-label"><i class="fa-solid fa-clapperboard"></i> {{localize "MAESTRO.Presets"}}</span>
+      {{#each presets}}
+      <span class="mc-preset">
+        <button type="button" data-action="loadPreset" data-index="{{this.index}}" data-tooltip="{{localize 'MAESTRO.LoadPreset'}}">{{this.name}}</button>
+        <a data-action="deletePreset" data-index="{{this.index}}" data-tooltip="{{localize 'MAESTRO.DeletePreset'}}"><i class="fa-solid fa-xmark"></i></a>
+      </span>
+      {{/each}}
+      {{#unless hasPresets}}<span class="mc-nopresets">{{localize "MAESTRO.NoPresets"}}</span>{{/unless}}
+      <button type="button" class="mc-save-preset" data-action="savePreset">
+        <i class="fa-solid fa-floppy-disk"></i> {{localize "MAESTRO.SavePreset"}}
+      </button>
+      {{#if showMigrate}}
+      <button type="button" class="mc-migrate" data-action="migrateFavorites">
+        <i class="fa-solid fa-file-import"></i> {{localize "MAESTRO.MigrateFavorites"}}
+      </button>
+      {{/if}}
+    </div>
+
+    <div class="mc-mixer-body">
+
+    <aside class="mc-drawer">
+      <div class="mc-side-head"><span>{{localize "MAESTRO.TabLibrary"}}</span></div>
+      <input type="search" class="mc-drawer-search" placeholder="{{localize 'MAESTRO.Search'}}" value="{{drawerSearch}}">
+      <ul class="mc-drawer-list">
+        {{#each drawerTracks}}
+        <li class="mc-drow" draggable="true" data-drag-track
+            data-sound-id="{{this.id}}" data-playlist-id="{{this.playlistId}}" data-search="{{this.searchText}}">
+          <i class="fa-solid fa-grip-vertical"></i>
+          <span class="name" title="{{this.name}}">{{this.name}}</span>
+          <span class="col">{{this.collection}}</span>
+        </li>
+        {{else}}
+        <li class="mc-empty">{{localize "MAESTRO.EmptyLibrary"}}</li>
+        {{/each}}
+      </ul>
+      <div class="mc-drawer-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "MAESTRO.DrawerHint"}}</div>
+    </aside>
+
+    <div class="mc-board">
+      {{#each channels}}
+      <div class="mc-strip {{#if this.playing}}playing{{/if}} {{#if this.muted}}muted{{/if}}"
+           data-sound-id="{{this.id}}" data-drop="channel">
+        <a class="mc-strip-remove" data-action="removeChannel" data-tooltip="{{localize 'MAESTRO.RemoveChannel'}}">
+          <i class="fa-solid fa-xmark"></i>
+        </a>
+        <div class="mc-strip-name" title="{{this.name}}">{{this.name}}</div>
+        <span class="mc-eq mc-strip-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <div class="mc-fader-rail">
+          <input type="range" class="mc-fader" min="0" max="1" step="0.01" value="{{this.volumeInput}}">
+        </div>
+        <div class="mc-strip-vol">{{this.volumePct}}%</div>
+        <div class="mc-strip-btns">
+          <button type="button" class="mc-mini {{#if this.muted}}on{{/if}}" data-action="channelMute" data-tooltip="{{localize 'MAESTRO.Mute'}}">M</button>
+          <button type="button" class="mc-mini {{#if this.solo}}on{{/if}}" data-action="channelSolo" data-tooltip="{{localize 'MAESTRO.Solo'}}">S</button>
+          <button type="button" class="mc-mini {{#if this.repeat}}on{{/if}}" data-action="channelLoop" data-tooltip="{{localize 'MAESTRO.Loop'}}">
+            <i class="fa-solid fa-repeat"></i>
+          </button>
+        </div>
+        <label class="mc-fade">
+          {{localize "MAESTRO.FadeMs"}}
+          <input type="number" class="mc-fade-ms" min="0" step="100" value="{{this.fade}}">
+        </label>
+        <button type="button" class="mc-strip-play" data-action="channelToggle"
+                data-tooltip="{{#if this.playing}}{{localize 'MAESTRO.ChannelStop'}}{{else}}{{localize 'MAESTRO.ChannelPlay'}}{{/if}}">
+          <i class="fa-solid {{#if this.playing}}fa-stop{{else}}fa-play{{/if}}"></i>
+        </button>
+      </div>
+      {{/each}}
+
+      <div class="mc-strip mc-strip-ghost" data-drop="newChannel">
+        <i class="fa-solid fa-arrow-down-long"></i>
+        <div class="mc-ghost-label">{{localize "MAESTRO.EmptyChannel"}}</div>
+        <button type="button" data-action="addChannel"><i class="fa-solid fa-plus"></i> {{localize "MAESTRO.AddChannel"}}</button>
+      </div>
+
+      <div class="mc-strip mc-strip-master" data-tooltip="{{localize 'MAESTRO.MasterHint'}}">
+        <div class="mc-strip-name">{{localize "MAESTRO.Master"}}</div>
+        <div class="mc-fader-rail">
+          <input type="range" class="mc-fader mc-master-fader" min="0" max="1" step="0.01" value="{{masterInput}}">
+        </div>
+        <div class="mc-strip-vol">{{masterPct}}%</div>
+        <button type="button" class="mc-master-stop" data-action="stopAll">
+          <i class="fa-solid fa-stop"></i><br>{{localize "MAESTRO.StopAll"}}
+        </button>
+      </div>
+    </div>
+
+    </div>
+
+  </section>
+  {{/if}}
+
+</div>
